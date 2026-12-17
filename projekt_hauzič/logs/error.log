@@ -1,0 +1,14 @@
+2026-12-16T11:45:32.856891Z  INFO vinnetou_linux::runtime: Admin UI TCP auth token generated -> /home/krystof/projekt_hauzič/run/admin.token (mode 0600)
+2026-12-16T11:45:32.856945Z  INFO vinnetou_ui: Vinnetou Local Web GUI active at http://127.0.0.1:9090
+2026-12-16T11:45:32.857008Z  INFO vinnetou_ui: Vinnetou Admin Control socket active at /home/krystof/projekt_hauzič/run/admin.sock
+2026-12-16T11:45:32.857035Z  INFO vinnetou_linux::runtime: Vinnetou Linux active (workers=8, engine=Tokio, alloc=mimalloc, rlimit_nofile=524288/524288, listeners=http://0.0.0.0:8080, https://0.0.0.0:8443)
+2026-12-16T11:45:52.185861Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: UnknownCA peer=127.0.0.1:37748 port=8443
+2026-12-16T11:45:53.001003Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: UnknownCA peer=127.0.0.1:37756 port=8443
+2026-12-16T11:48:43.532393Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: CertificateUnknown peer=10.186.251.156:60764 port=8443
+2026-12-16T11:48:49.234104Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: CertificateUnknown peer=10.186.251.156:59472 port=8443
+2026-12-16T12:18:46.522880Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: CertificateUnknown peer=10.186.251.243:54420 port=8443
+2026-12-16T12:18:50.809164Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: CertificateUnknown peer=10.186.251.243:51396 port=8443
+2026-12-16T12:18:50.816972Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: CertificateUnknown peer=10.186.251.243:51412 port=8443
+2026-12-16T12:18:56.486297Z  WARN vinnetou_http::security: HTTP request rejected status=408 request_id="vnt-8215" ip=10.186.251.243 method="-" uri="/" rule="slowloris_protection.header_read_timeout" reason="Slowloris protection closed incomplete HTTP/1.1 header stream on timeout/low throughput"
+2026-12-16T12:29:08.128526Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: CertificateUnknown peer=10.186.251.156:37340 port=8443
+2026-12-16T12:32:08.476884Z  WARN vinnetou_http::server: TLS handshake failed: received fatal alert: CertificateUnknown peer=10.186.251.156:57178 port=8443

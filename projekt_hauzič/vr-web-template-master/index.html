@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VR projekt</title>
+  <script src="https://cdn.jsdelivr.net/npm/aframe@1.8.0/dist/aframe-v1.8.0.min.js"></script>
+  <script src="js/interakce.js"></script>
+  <script src="js/main.js"></script>
+</head>
+<body>
+  <a-scene>
+
+    <!-- ===== NEMĚNIT: prostředí, světla, hráč, ruce s paprsky, kurzor myši ===== -->
+    <a-entity light="type: ambient; intensity: 0.7"></a-entity>
+    <a-entity light="type: directional; intensity: 0.8" position="1 3 2"></a-entity>
+
+    <!-- Hráč je posunutý o 0,4 m dolů: pohled je níž, blíž ke stolu (na PC i v brýlích). -->
+    <a-entity id="hrac" position="0 -0.4 0">
+      <a-entity id="kamera" camera look-controls wasd-controls kurzor-mysi position="0 1.6 0"></a-entity>
+      <a-entity id="leva-ruka" hand-tracking-grab-controls="hand: left"></a-entity>
+      <a-entity id="prava-ruka" hand-tracking-grab-controls="hand: right"></a-entity>
+      <a-entity id="levy-paprsek" paprsek-ruky="ruka: left"></a-entity>
+      <a-entity id="pravy-paprsek" paprsek-ruky="ruka: right"></a-entity>
+    </a-entity>
+
+    <!-- ===== SCÉNA: Ovčí louka AAA (WebXR VR/AR, přirozené barvy, gesta rukou, adaptivní stádo, vyskakovací menu) ===== -->
+    <a-assets timeout="15000">
+      <!-- Stažené CC0 3D modely (.glb) -->
+      <a-asset-item id="m-ovce" src="modely/sheep.glb"></a-asset-item>
+      <a-asset-item id="m-briza" src="modely/strom_briza.glb"></a-asset-item>
+      <a-asset-item id="m-borovice" src="modely/strom_borovice.glb"></a-asset-item>
+      <a-asset-item id="m-skala" src="modely/skala.glb"></a-asset-item>
+      <a-asset-item id="m-plot" src="modely/plot.glb"></a-asset-item>
+      <a-asset-item id="m-houba" src="modely/houba.glb"></a-asset-item>
+      <a-asset-item id="m-kvetina" src="modely/kvetina.glb"></a-asset-item>
+
+      <!-- Stažené 1K CC0 PBR textury (Poly Haven) -->
+      <img id="t-trava-diff" src="textury/trava_diff.jpg" crossorigin="anonymous">
+      <img id="t-trava-nor" src="textury/trava_nor.jpg" crossorigin="anonymous">
+      <img id="t-trava-rough" src="textury/trava_rough.jpg" crossorigin="anonymous">
+      <img id="t-skala-diff" src="textury/skala_diff.jpg" crossorigin="anonymous">
+      <img id="t-skala-nor" src="textury/skala_nor.jpg" crossorigin="anonymous">
+    </a-assets>
+
+    <!-- Přirozená gradientní obloha a AAA generovaný terén (v AR se automaticky skryjí) -->
+    <a-sky id="obloha" gradient-obloha="horni: #2b6cb0; dolni: #b8e2ff" hide-on-enter-ar></a-sky>
+    <a-entity id="teren" teren="biom: louka; kvalita: stredni" hide-on-enter-ar></a-entity>
+
+    <!-- Procedurálně rozmístěné 3D GLB modely přírody (usazené na přesnou výšku terénu) -->
+    <a-entity id="svet-objekty" svet-dekorace></a-entity>
+
+    <!-- Adaptivní stádo ovcí (dynamicky spawnováno mezi 4 a 8 kusy, nikdy se nepřemnoží) -->
+    <a-entity id="stado" stado-spravce vr-ruce></a-entity>
+
+    <!-- Recyklovaný pool částic (srdíčka, zlaté jiskry, dým) -->
+    <a-entity id="castice" castice-pool>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+      <a-octahedron class="castice-item" radius="0.055" visible="false"></a-octahedron>
+    </a-entity>
+
+    <!-- Minimalistický plovoucí HUD (mimo hlavní výhled, žádný stůl před hráčem) -->
+    <a-plane id="hud-karta" skore position="0 2.22 -2.6" width="1.65" height="0.46" material="transparent: true; shader: flat"></a-plane>
+
+    <!-- Nenápadné rohové tlačítko MENU jen pro PC/Mobil (ve VR se skryje, tam funguje gesto levé dlaně) -->
+    <a-box id="btn-otevrit-menu" tlacitko profi-tlacitko="ikona: menu; nadpis: Menu; podnadpis: klávesa M; barva: #2563eb; aktivni: true" position="0.96 2.22 -2.6" width="0.40" height="0.18" depth="0.06"></a-box>
+
+    <!-- Nenápadný zápěstní indikátor levé ruky ve VR (otočením levé dlaně k sobě otevřeš/zavřeš menu) -->
+    <a-sphere id="zapesti-indikator" radius="0.022" color="#38bdf8" material="emissive: #38bdf8; emissiveIntensity: 0.7; opacity: 0.85; transparent: true" visible="false"></a-sphere>
+
+    <!-- VYSKAKOVACÍ VR/AR MENU OKNO (otvírá se gestem levé dlaně / klávesou M / tlačítkem Menu) -->
+    <a-entity id="menu-okno" vyskakovaci-menu nastaveni position="0 1.24 -1.15">
+      <a-plane id="menu-pozadi" position="0 0 -0.04" width="1.26" height="0.90" material="transparent: true; shader: flat" profi-menu-pozadi></a-plane>
+
+      <!-- Řada 1: 5 světů včetně AR módu na reálnou zem -->
+      <a-box id="btn-louka" tlacitko vyber-lokace="lokace: louka" profi-tlacitko="ikona: louka; nadpis: Louka; podnadpis: Zelené údolí; barva: #2e8b57; aktivni: true" position="-0.46 0.14 0" width="0.21" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-hory" tlacitko vyber-lokace="lokace: hory" profi-tlacitko="ikona: hory; nadpis: Hory; podnadpis: Alpské štíty; barva: #3b6e8c; aktivni: false" position="-0.23 0.14 0" width="0.21" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-les" tlacitko vyber-lokace="lokace: les" profi-tlacitko="ikona: les; nadpis: Noční les; podnadpis: Měsíční svit; barva: #2b4560; aktivni: false" position="0 0.14 0" width="0.21" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-vesmir" tlacitko vyber-lokace="lokace: vesmir" profi-tlacitko="ikona: vesmir; nadpis: Měsíc; podnadpis: Nízká gravitace; barva: #475569; aktivni: false" position="0.23 0.14 0" width="0.21" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-ar" tlacitko vyber-lokace="lokace: ar" profi-tlacitko="ikona: ar; nadpis: AR Země; podnadpis: Reálná podlaha; barva: #7c3aed; aktivni: false" position="0.46 0.14 0" width="0.21" height="0.12" depth="0.06"></a-box>
+
+      <!-- Řada 2: Nastavení -->
+      <a-box id="btn-tres" tlacitko profi-tlacitko="ikona: tres; nadpis: Třes; podnadpis: VYP; barva: #2a3346; aktivni: false" position="-0.36 -0.07 0" width="0.22" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-polygony" tlacitko profi-tlacitko="ikona: mesh; nadpis: Polygony; podnadpis: Střední; barva: #2563eb; aktivni: true" position="-0.12 -0.07 0" width="0.22" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-fps" tlacitko profi-tlacitko="ikona: fps; nadpis: FPS; podnadpis: VYP; barva: #2a3346; aktivni: false" position="0.12 -0.07 0" width="0.22" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-zvuk" tlacitko profi-tlacitko="ikona: zvuk; nadpis: Zvuk; podnadpis: ZAP; barva: #1e874b; aktivni: true" position="0.36 -0.07 0" width="0.22" height="0.12" depth="0.06"></a-box>
+
+      <!-- Řada 3: Výběr kliku pro PC/Mobil + Zavřít menu -->
+      <a-box id="btn-akce-pc" tlacitko profi-tlacitko="ikona: srdce; nadpis: Mobil/PC; podnadpis: Techtle; barva: #e61e7c; aktivni: true" position="-0.20 -0.28 0" width="0.34" height="0.12" depth="0.06"></a-box>
+      <a-box id="btn-zavrit" tlacitko profi-tlacitko="ikona: zavrit; nadpis: Hrát / Zavřít; podnadpis: Gesto: levá dlaň; barva: #1e874b; aktivni: true" position="0.20 -0.28 0" width="0.34" height="0.12" depth="0.06"></a-box>
+    </a-entity>
+
+  </a-scene>
+</body>
+</html>

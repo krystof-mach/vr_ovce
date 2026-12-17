@@ -1,0 +1,180 @@
+# Vinnetou Web Server — User-Local Linux Configuration
+# Server Root   : /home/krystof/projekt_hauzič
+# Document Root : /home/krystof/projekt_hauzič/www
+
+[server]
+listen = "0.0.0.0:8080"
+https_listen = "0.0.0.0:8443"
+http3_enabled = false
+workers = 0
+max_connections = 100000
+io_engine = "auto"
+keep_alive_timeout_secs = 65
+graceful_shutdown_secs = 15
+includes = []
+pid_file = "/home/krystof/projekt_hauzič/run/vinnetou.pid"
+# trusted_proxies = ["127.0.0.1/32"]
+# real_ip_header = "x-forwarded-for"
+
+[cache]
+enabled = true
+max_entries = 4096
+max_file_bytes = 524288
+stat_ttl_ms = 500
+proxy_microcache_enabled = true
+
+[tls]
+mode = "local"
+min_version = "1.2"
+max_version = "1.3"
+ocsp_stapling = true
+http_to_https_redirect = false
+
+[tls.hsts]
+# Enable HSTS explicitly for production HTTPS domains.
+enabled = false
+max_age_secs = 31536000
+include_subdomains = false
+preload = false
+
+[tls.local_ca]
+storage_dir = "/home/krystof/projekt_hauzič/data/local-ca"
+common_name = "Vinnetou Local Development Root CA"
+organization = "Vinnetou Local PKI"
+validity_days = 3650
+auto_trust_os = false
+
+[tls.acme]
+directory_url = "https://acme-v02.api.letsencrypt.org/directory"
+challenge = "http01"
+storage_dir = "/home/krystof/projekt_hauzič/data/acme"
+renew_before_days = 30
+staging = false
+
+[security.slowloris_protection]
+enabled = true
+header_read_timeout_secs = 10
+min_throughput_bps = 100
+
+[security.size_limits]
+enabled = true
+max_uri_bytes = 8192
+max_header_bytes = 16384
+max_body_bytes = 104857600
+
+[security.path_traversal_protection]
+enabled = true
+block_encoded_traversal = true
+block_null_bytes = true
+
+[security.dotfile_protection]
+enabled = true
+blocked_patterns = [".git*", ".env*", ".htaccess", ".vinnetou.toml", "*.bak", "*.swp"]
+allow_patterns = [".well-known/*"]
+
+[security.default_security_headers]
+enabled = true
+x_content_type_options = true
+x_frame_options = "SAMEORIGIN"
+referrer_policy = "strict-origin-when-cross-origin"
+strict_transport_security = true
+# content_security_policy = "default-src 'self'; frame-ancestors 'self'"
+# permissions_policy = "camera=(), microphone=(), geolocation=()"
+server_banner_masking = true
+
+[security.rate_limiting]
+enabled = true
+requests_per_second = 10000
+burst = 20000
+max_concurrent_per_ip = 4096
+# Exempt CIDRs bypass throttling and omit X-RateLimit-* headers.
+exempt_cidrs = ["127.0.0.0/8", "::1/128"]
+
+[security.waf]
+mode = "standard"
+sqli = true
+xss = true
+rce = true
+path_injection = true
+bad_bots = true
+inspect_body_bytes = 65536
+
+[security.auth]
+enabled = false
+
+[admin_ui]
+enabled = true
+bind_addr = "127.0.0.1:9090"
+unix_socket = "/home/krystof/projekt_hauzič/run/admin.sock"
+allow_remote = false
+
+[observability]
+# request_id = false
+
+[observability.access_log]
+enabled = true
+path = "/home/krystof/projekt_hauzič/logs/access.log"
+format = "json"
+buffer_capacity = 32768
+
+[observability.error_log]
+level = "info"
+path = "/home/krystof/projekt_hauzič/logs/error.log"
+
+[observability.prometheus]
+enabled = true
+path = "/vinnetou-metrics"
+listen = "admin"
+
+# [observability.opentelemetry]
+# enabled = false
+# endpoint = "http://127.0.0.1:4318/v1/traces"
+# service_name = "vinnetou"
+# sample_rate_percent = 10
+
+[[vhosts]]
+id = "default"
+domains = ["*"]
+root_dir = "/home/krystof/projekt_hauzič/vr-web-template-master"
+index_files = ["index.html", "index.htm"]
+autoindex = { enabled = false, format = "html", show_hidden = false }
+
+[vhosts.compression]
+enabled = true
+brotli = true
+zstd = true
+gzip = true
+deflate = true
+precompressed_files = true
+min_size_bytes = 512
+level = 5
+
+# Example PHP-FPM / Reverse Proxy / Maintenance blocks:
+# [vhosts.php]
+# enabled = true
+# fastcgi_addr = "/run/php-fpm/php-fpm.sock"
+# index_script = "index.php"
+#
+# [vhosts.maintenance]
+# enabled = false
+# status = 503
+# retry_after_secs = 60
+# allow_ips = ["127.0.0.1/32"]
+#
+# [[upstreams]]
+# name = "app_backend"
+# strategy = "round_robin"
+# keepalive_connections = 128
+# servers = [{ address = "127.0.0.1:3000", weight = 1, enabled = true }]
+# [upstreams.health_check]
+# enabled = false
+# [upstreams.circuit_breaker]
+# enabled = true
+#
+# [[vhosts.routes]]
+# path = "/api/"
+# [vhosts.routes.handler]
+# type = "proxy"
+# upstream = "app_backend"
+# strip_prefix = "/api"
+# preserve_host = true
